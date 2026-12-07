@@ -1,26 +1,28 @@
 # ThymeKeeper
 
-ThymeKeeper is a small web tool for planning and following through on starter gardens. It focuses on plants that can be grown in ordinary indoor or container spaces—windowsills, counters with grow lights, shelves, or small outdoor spots. The idea is to help someone pick a plant that fits their light, time, and taste, then keep a simple record of that growing project until harvest.
+ThymeKeeper is for the person who keeps meaning to grow something but never quite starts. It is a small web app that helps you pick an edible plant that actually fits the space you have—a windowsill that gets a few hours of sun, a counter with a grow light, a shelf, or a pot on the balcony—and then keeps a simple record of that project until you harvest it.
 
-The app is built with FastAPI and Jinja2 templates. All plant data is stored locally in a JSON file, and the interface is plain HTML and CSS so it runs in any modern browser without extra front-end frameworks.
+You tell it a little about your light, how soon you want something to eat, and what flavors you like. It suggests plants that match, and you can track the one you choose. No accounts, no extra apps. Just a name the first time you open it, then the home page after that.
 
-
-## What it does
-
-**Grower profiles.** On first visit the app asks for a name before anything else can be used. Preferences for location, light, harvest speed, plant type, temperature, and flavor notes can be saved with the profile. Those preferences are optional and can be changed later. Once a profile exists, later visits go straight to the home page.
-
-**Home page.** Shows a short overview of the current profile’s situation: how many plants match the saved preferences, the fastest harvest time among those matches, the number of active missions, and a reminder if any mission is due for water today.
-
-**Mission planner.** A form lets you set growing location, light availability, desired harvest speed, plant form, and flavor notes. The recommender scores plants against those choices and returns a ranked list. You can launch a tracked mission from any result.
-
-**Plant library.** A searchable, filterable collection of edible plants covering microgreens, herbs, leafy crops, edible flowers, and medicinal species. Each entry includes basic cultivation numbers, care notes, harvest tips, and a botanical illustration. Individual plant cards can be downloaded as Markdown.
-
-**Mission tracking.** Active missions show days remaining, a progress bar, watering status, and a log of care notes. Starting stage (seed, sprout, or seedling) adjusts the timeline. Each mission can be exported as a Markdown report that includes the plan and the care log. Missions can be deleted when finished.
-
-**Sources.** A short page notes that the numbers are approximate averages drawn from general horticultural knowledge and traditional cultivation practice.
+It was started by Imani L., who got tired of seed packets that promised “easy” and then stayed in the drawer.
 
 
-## Running it
+## What you can do with it
+
+**Make a profile.** The first screen asks for your name. That part is required—someone has to take responsibility for the basil. You can also save optional preferences: where you grow, how much light you have, how fast you want a harvest, what kinds of plants you lean toward, and flavor notes. Those preferences stick around and can be changed later. Once the profile exists, the app stops asking and just opens on the home page.
+
+**See the home page.** It gives you a short snapshot: how many plants match your preferences, the fastest harvest among them, how many missions you are currently tracking, and whether any of them are due for water today. 
+
+**Plan a mission.** A form lets you set location, light, desired speed, plant type, and flavor notes. The app ranks plants against those choices. You can start a tracked mission from any of the results if one of them looks like something you might actually grow.
+
+**Browse the plant library.** There is a searchable collection of edible plants—microgreens, herbs, leafy crops, edible flowers, and a few medicinal species. Each entry has basic growing numbers, care notes, harvest tips, and an illustration. You can download any plant card as a Markdown file if you want to keep a copy outside the app.
+
+**Track a mission.** Active missions show days left, a progress bar, watering status, and a log of care notes. If you start from a sprout or seedling instead of seed, the timeline adjusts so you are not waiting for a plant that is already halfway there. You can export any mission as a Markdown report that includes the plan and the notes you added. Finished missions can be deleted when you are done with them.
+
+**Check the sources.** A short page lists the public horticultural references the numbers are drawn from and reminds you that the values are practical averages, not promises. 
+
+
+## How to run it
 
 From the project folder:
 
@@ -29,23 +31,23 @@ pip install -r requirements.txt
 uvicorn app:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Then open http://127.0.0.1:8000 in a browser. The first screen will ask for a name. After the profile is created the app opens on the home page.
+Open http://127.0.0.1:8000. The first screen asks for a name. After you create a profile the app goes to the home page and leaves you alone.
 
 
-## Layout
+## What is in the folder
 
-- `app.py` — routes and request handling
-- `src/` — data loading, recommendation scoring, timeline math, care notes, and mission storage
+- `app.py` — the routes
+- `src/` — loading the plant data, scoring recommendations, calculating timelines, care notes, and storing missions
 - `data/plants.json` — the plant library
 - `data/missions.json` and `data/users.json` — local storage for missions and profiles
-- `templates/` — HTML pages
-- `static/css/style.css` — styles, including the leaf-pattern background
-- `static/images/` — plant illustrations
-- `tests/test_app.py` — basic route and logic checks
+- `templates/` — the HTML pages
+- `static/css/style.css` — the styles, including the leaf-pattern background
+- `static/images/` — the plant illustrations
+- `tests/test_app.py` — basic checks so things do not quietly break
 
 
-## Notes
+## A note on the numbers
 
-Plant counts, harvest days, and watering intervals are practical averages meant for indoor and container growing. Real results depend on light, temperature, cultivar, and starting stage. The app does not give medical advice; medicinal entries only describe common culinary or tea uses.
+Days-to-harvest, watering intervals, and light needs are working averages meant for indoor and container growing. Real results depend on your light, temperature, the specific cultivar, and whether you started from seed, sprout, or seedling. 
 
-All plant text and illustrations in this project were written or drawn for ThymeKeeper. The project was started by Imani L.
+Medicinal entries only describe common culinary or tea uses. The app does not give medical advice, and it will not water your plants for you.
