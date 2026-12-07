@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Launch Your Next Indoor Harvest Mission</h1>
+  <p>
+    Match microgreens, culinary herbs, leafy crops, edible flowers, and medicinal plants to your exact light, space, and schedule—then track watering alerts and care logs right up to harvest day.
+  </p>
+  <div class="hero-actions">
+    {% if not current_user %}
+    <a href="/profile" class="btn btn-primary">Create Grower Profile</a>
+    {% endif %}
+    <a href="/plan" class="btn btn-light">Start Mission Planner</a>
+    <a href="/browse" class="btn btn-primary">Explore Plant Compendium</a>
+    <a href="/missions" class="btn btn-light">View Saved Missions ({{ active_missions_count }})</a>
+  </div>
+</section>
+
+<section class="stat-strip">
+  <div class="stat-card" style="position:relative;">
+    {% if personalized %}<span class="pref-note">based on your preferences</span>{% endif %}
+    <div class="stat-value">{{ total_plants }}</div>
+    <div class="stat-label">Edible Plant Species</div>
+  </div>
+  <div class="stat-card" style="position:relative;">
+    {% if personalized %}<span class="pref-note">based on your preferences</span>{% endif %}
+    <div class="stat-value">{{ fastest_label | default("7–10 days") }}</div>
+    <div class="stat-label">Fastest Harvest</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ active_missions_count }}</div>
+    <div class="stat-label">Tracked Grow Missions</div>
+  </div>
+  {% if due_today is defined and due_today > 0 %}
+  <div class="stat-card" style="border-color:#f59e0b; position:relative;">
+    <div class="stat-value" style="color:#b45309;">{{ due_today }}</div>
+    <div class="stat-label">Missions Needing Water Today</div>
+  </div>
+  {% endif %}
+  <div class="stat-card" style="position:relative;">
+    {% if personalized %}<span class="pref-note">based on your preferences</span>{% endif %}
+    <div class="stat-value">{{ category_count | default(5) }} Categories</div>
+    <div class="stat-label">Microgreens, Herbs, Leafy Crops, Edible Flowers & Medicinal</div>
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <h2>{% if preferred_form or preferred_speed %}Your Best Matches{% else %}Fastest Harvest Contenders{% endif %}</h2>
+    <a href="/browse" class="btn btn-outline btn-sm">See All {{ total_plants }} Plants</a>
+  </div>
+
+  <div class="plant-grid">
+    {% for plant in featured_plants %}
+    <article class="card plant-card">
+      <div>
+        <img src="{{ plant.image }}" alt="{{ plant.common_name }}" />
+        <h3>{{ plant.common_name }}</h3>
+        <div class="sci-name">{{ plant.scientific_name }}</div>
+        <div class="badge-row">
+          <span class="badge">{{ plant.plant_form | humanize }}</span>
+          <span class="badge">~{{ plant.days_to_harvest_from_seed }} days</span>
+          <span class="badge">{{ plant.light_needs | humanize }}</span>
+        </div>
+        <p>{{ plant.short_description }}</p>
+      </div>
+      <div>
+        <a href="/plant/{{ plant.id }}" class="btn btn-primary btn-sm">Inspect & Launch</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

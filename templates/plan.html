@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Configure Your Grow Mission</h1>
+  <a href="/browse" class="btn btn-outline btn-sm">Skip to Full Compendium</a>
+</div>
+
+<form action="/results" method="post" class="form-card">
+  <p>Select your environment and harvest preferences to rank the strongest botanical matches.</p>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="location">Growing Location</label>
+      <select id="location" name="location">
+        <option value="">Any indoor or container spot</option>
+        <option value="windowsill">Sunny Windowsill</option>
+        <option value="countertop_grow_light">Countertop Grow Light</option>
+        <option value="shelf_rack">Shelf / Tray Rack</option>
+        <option value="balcony">Balcony / Patio Container</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="light_needs">Available Light</label>
+      <select id="light_needs" name="light_needs">
+        <option value="">Any light level</option>
+        <option value="medium">Medium / Filtered Indoor Light</option>
+        <option value="bright_indirect">Bright Indirect Light</option>
+        <option value="full_sun">Full Sun / High-Output LED</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="speed_category">Target Harvest Speed</label>
+      <select id="speed_category" name="speed_category">
+        <option value="">Any harvest timeline</option>
+        <option value="ultra_fast">Ultra Fast (7–10 days)</option>
+        <option value="fast">Fast (21–35 days)</option>
+        <option value="moderate">Moderate (40–50 days)</option>
+        <option value="steady">Steady (50+ days)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="plant_form">Plant Category</label>
+      <select id="plant_form" name="plant_form">
+        <option value="">All edible forms</option>
+        <option value="microgreen">Microgreens</option>
+        <option value="herb">Culinary Herbs</option>
+        <option value="leafy_crop">Leafy Salad Crops</option>
+        <option value="edible_flower">Edible Flowers</option>
+        <option value="medicinal">Medicinal Plants</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="temperature_preference">Room Temperature</label>
+      <select id="temperature_preference" name="temperature_preference">
+        <option value="">Any room temperature</option>
+        <option value="cool">Cool (55–68°F)</option>
+        <option value="moderate">Moderate (65–74°F)</option>
+        <option value="warm">Warm (70–80°F)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="flavor_preference">Flavor Note (Optional)</label>
+      <input type="text" id="flavor_preference" name="flavor_preference" placeholder="e.g., peppery, sweet, nutty, citrusy" />
+    </div>
+
+    <div class="form-group">
+      <label for="starting_stage">Starting Stage</label>
+      <select id="starting_stage" name="starting_stage">
+        <option value="seed">Dry Seed</option>
+        <option value="sprouted_seed">Pre-Sprouted Seed</option>
+        <option value="seedling">Young Seedling / Plug</option>
+        <option value="established_plant">Established Nursery Plant</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="start_date">Mission Start Date</label>
+      <input type="date" id="start_date" name="start_date" value="{{ today }}" />
+    </div>
+  </div>
+
+  {% if current_user and current_user.preferences %}
+  <div class="form-group">
+    <label>
+      <input type="checkbox" name="use_preferences" value="yes" />
+      Use my saved preferences ({{ current_user.name }}) instead of the selections above
+    </label>
+  </div>
+  {% endif %}
+
+  <button type="submit" class="btn btn-primary">Find Recommended Plants</button>
+</form>
+{% endblock %}

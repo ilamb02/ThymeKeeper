@@ -1,0 +1,15 @@
+[
+  {
+    "user_id": "usr-1",
+    "name": "i.l",
+    "created_date": "2026-12-06",
+    "preferences": {
+      "location": "",
+      "light_needs": "",
+      "speed_category": "",
+      "plant_form": "",
+      "temperature_preference": "",
+      "flavor_preference": ""
+    }
+  }
+]

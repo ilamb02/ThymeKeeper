@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>{{ mission.mission_name }}</h1>
+    <div class="sci-name">
+      Growing <a href="/plant/{{ plant.id }}">{{ plant.common_name }}</a> &bull;
+      Grower: {{ mission.grower_name }} &bull;
+      Location: {{ mission.location | humanize }}
+    </div>
+  </div>
+  <div class="hero-actions">
+    <a href="/mission/{{ mission.mission_id }}/download" class="btn btn-primary btn-sm">Download Markdown Plan</a>
+    <a href="/missions" class="btn btn-outline btn-sm">All Missions</a>
+    <form action="/mission/{{ mission.mission_id }}/delete" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this mission? This cannot be undone.');">
+      <button type="submit" class="btn btn-outline btn-sm" style="border-color:#9f1239;color:#9f1239;">Delete Mission</button>
+    </form>
+  </div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-card">
+    <div class="stat-value">{{ timeline.progress_percent }}%</div>
+    <div class="stat-label">Mission Progress ({{ timeline.days_elapsed }} / {{ timeline.adjusted_days_to_harvest }} days)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ timeline.estimated_harvest_date }}</div>
+    <div class="stat-label">
+      {% if timeline.is_ready_to_harvest %}Harvest Window Open!{% else %}{{ timeline.days_remaining }} day(s) remaining{% endif %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ watering.status }}</div>
+    <div class="stat-label">Next Watering ({{ watering.next_watering_date }})</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ mission.starting_stage | humanize }}</div>
+    <div class="stat-label">Starting Stage ({{ timeline.stage_adjustment_days }}d offset)</div>
+  </div>
+</div>
+
+<div class="detail-layout">
+  <div>
+    <div class="form-card">
+      <h2>Growth Timeline &amp; Milestones</h2>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: {{ timeline.progress_percent }}%;"></div>
+      </div>
+
+      <ul>
+        {% for step in timeline.milestones %}
+        <li>
+          <strong>Day {{ step.day_number }} ({{ step.date }}):</strong> {{ step.label }}
+          {% if step.completed %}<span class="badge badge-match">Reached</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+
+      {% if mission.notes %}
+      <p><strong>Mission Notes:</strong> {{ mission.notes }}</p>
+      {% endif %}
+    </div>
+
+    <div class="form-card">
+      <h2>Tailored Care Checklist</h2>
+      <p><strong>Stage Focus:</strong> {{ care_plan.stage_focus }}</p>
+      <p><strong>Watering Guidance:</strong> {{ care_plan.watering_notes }}</p>
+      <p><strong>Fertilizer:</strong> {{ care_plan.fertilizer }}</p>
+
+      <ul>
+        {% for item in care_plan.instructions %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3>Harvest Tips</h3>
+      <ul>
+        {% for tip in care_plan.harvest_tips %}
+        <li>{{ tip }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <aside>
+    <div class="form-card">
+      <h2>Log Care Activity</h2>
+      <form action="/mission/{{ mission.mission_id }}/log" method="post">
+        <div class="form-group">
+          <label for="action">Action Type</label>
+          <select id="action" name="action">
+            <option value="Watered">Watered</option>
+            <option value="Misted">Misted</option>
+            <option value="Fertilized">Fertilized</option>
+            <option value="Pruned">Pruned / Thinned</option>
+            <option value="Harvested">Harvested</option>
+            <option value="Observation">Growth Observation</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="note">Log Note</label>
+          <textarea id="note" name="note" rows="3" placeholder="e.g., Bottom-watered 150ml; true leaves emerging cleanly."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Save Log Entry</button>
+      </form>
+    </div>
+
+    <div class="form-card">
+      <h2>Care Activity Log ({{ mission.logs | length }})</h2>
+      <ul class="log-list">
+        {% for entry in mission.logs %}
+        <li class="log-item">
+          <div class="log-meta">{{ entry.timestamp }} &bull; {{ entry.action }}</div>
+          <div>{{ entry.note }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

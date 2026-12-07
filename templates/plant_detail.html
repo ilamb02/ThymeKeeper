@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>{{ plant.common_name }}</h1>
+    <div class="sci-name">{{ plant.scientific_name }} &bull; {{ plant.lifecycle | title }} {{ plant.plant_form | humanize }}</div>
+  </div>
+  <a href="/browse" class="btn btn-outline btn-sm">&larr; Back to Compendium</a>
+  <a href="/plant/{{ plant.id }}/download" class="btn btn-outline btn-sm">Download Plant Card</a>
+</div>
+
+<div class="detail-layout">
+  <div>
+    <div class="form-card">
+      <img src="{{ plant.image }}" alt="{{ plant.common_name }}" style="width: 100%; max-height: 240px; object-fit: contain; background: #eef5ef; border-radius: 12px; margin-bottom: 1rem;" />
+      <p>{{ plant.short_description }}</p>
+
+      <div class="badge-row">
+        <span class="badge">Seed Harvest: {{ plant.days_to_harvest_from_seed }} days</span>
+        <span class="badge">Water Every {{ plant.watering_frequency_days }}d</span>
+        <span class="badge">Light: {{ plant.light_needs | humanize }}</span>
+        <span class="badge">Temp: {{ plant.temperature_preference | title }}</span>
+        <span class="badge">{{ plant.calories_per_cup }} kcal / cup</span>
+      </div>
+
+      <p><strong>Edible Parts:</strong> {{ plant.edible_parts | join(", ") | humanize }}</p>
+      <p><strong>Flavor Tags:</strong> {{ plant.flavor_tags | join(", ") }}</p>
+      <p><strong>Nutrition Note:</strong> {{ plant.calories_notes }}</p>
+      <p><strong>Grower Note:</strong> {{ plant.notes }}</p>
+      {% if plant.sources %}
+      <p><strong>Sources:</strong> {{ plant.sources | join("; ") }}</p>
+      {% endif %}
+    </div>
+
+    <div class="form-card">
+      <h2>Cultivation & Care Instructions</h2>
+      <p><strong>Watering Schedule:</strong> {{ plant.watering_notes }}</p>
+      <p><strong>Fertilizer:</strong> {{ plant.fertilizer }}</p>
+      <ul>
+        {% for step in plant.general_care_instructions %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3>Harvest Tips</h3>
+      <ul>
+        {% for tip in plant.harvest_tips %}
+        <li>{{ tip }}</li>
+        {% endfor %}
+      </ul>
+
+      <h3>Troubleshooting Common Issues</h3>
+      <ul>
+        {% for prob in plant.common_problems %}
+        <li><strong>{{ prob.issue }}:</strong> {{ prob.fix }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <aside>
+    <div class="form-card">
+      <h2>Launch Mission</h2>
+      <form action="/mission/create" method="post">
+        <input type="hidden" name="plant_id" value="{{ plant.id }}" />
+
+        <div class="form-group">
+          <label for="mission_name">Mission Name</label>
+          <input type="text" id="mission_name" name="mission_name" value="{{ plant.common_name }} Sprint" />
+        </div>
+
+        <div class="form-group">
+          <label for="grower_name">Grower Name</label>
+          <input type="text" id="grower_name" name="grower_name" placeholder="Your name" value="{{ current_user.name if current_user else '' }}" />
+        </div>
+
+        <div class="form-group">
+          <label for="location">Location</label>
+          <select id="location" name="location">
+            {% for loc in plant.best_location %}
+            <option value="{{ loc }}">{{ loc | humanize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="starting_stage">Starting Stage</label>
+          <select id="starting_stage" name="starting_stage">
+            <option value="seed">Seed ({{ stage_previews.seed.adjusted_days_to_harvest }}d)</option>
+            <option value="sprouted_seed">Sprouted Seed ({{ stage_previews.sprouted_seed.adjusted_days_to_harvest }}d)</option>
+            <option value="seedling">Seedling ({{ stage_previews.seedling.adjusted_days_to_harvest }}d)</option>
+            <option value="established_plant">Established Plant ({{ stage_previews.established_plant.adjusted_days_to_harvest }}d)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input type="date" id="start_date" name="start_date" value="{{ today }}" />
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Setup Notes</label>
+          <textarea id="notes" name="notes" rows="3" placeholder="Tray size, soil mix, light timer..."></textarea>
+        </div>
+
+        {% if current_user and current_user.preferences %}
+        <div class="form-group">
+          <label>
+            <input type="checkbox" name="use_preferences" value="yes" />
+            Apply my saved preferences ({{ current_user.name }}) for location
+          </label>
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create & Track Mission</button>
+      </form>
+    </div>
+  </aside>
+</div>
+{% endblock %}

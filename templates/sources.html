@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Sources & Reference Notes</h1>
+</div>
+
+<div class="form-card">
+  <p>Plant information in ThymeKeeper is compiled from general horticultural knowledge, traditional cultivation practices, and publicly available botanical observations. Specific numerical values such as days-to-harvest and watering intervals are approximate averages suited to indoor and container growing conditions and will vary with light, temperature, and cultivar.</p>
+  <p>Where medicinal plants are included, descriptions focus on edible parts and traditional culinary or tea uses. This application does not provide medical advice; consult qualified sources for any therapeutic applications.</p>
+  <p style="margin-top:1.25rem; font-size:0.9rem; color:var(--muted);">Project started by Imani L.</p>
+</div>
+
+<div class="form-card">
+  <h2>General References</h2>
+  <ul>
+    <li>USDA Plant Databases and related agricultural extension publications for growth habits, hardiness zones, and common names.</li>
+    <li>Standard seed-company cultivation guides for microgreen, herb, and leafy-crop timing under controlled indoor environments.</li>
+    <li>Traditional herbal literature noting common culinary and tea uses for the listed medicinal species.</li>
+    <li>Indoor gardening references covering container lighting, watering frequency, soil mixes, and common pest issues.</li>
+    <li>Nutritional data drawn from publicly available food composition tables for approximate calories per cup of harvested greens.</li>
+    <li>Community observations and grower notes on starting-stage adjustments (seed vs. sprout vs. seedling) for harvest timelines.</li>
+  </ul>
+</div>
+
+<div class="form-card">
+  <h2>How Values Are Used</h2>
+  <p>Days-to-harvest, watering intervals, and light needs are treated as practical averages for container and indoor growing. They are intended to help you plan missions and set expectations, not as exact guarantees. Actual results depend on your specific light setup, temperature, cultivar, and starting stage.</p>
+</div>
+
+{% if plants %}
+<div class="form-card">
+  <h2>Per-Plant Source Notes</h2>
+  {% for plant in plants %}
+  {% if plant.sources %}
+  <h3>{{ plant.common_name }}</h3>
+  <ul>
+    {% for src in plant.sources %}
+    <li>{{ src }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<p><a href="/browse" class="btn btn-outline">Return to Plant Compendium</a></p>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Grower Profiles</h1>
+</div>
+
+{% if not current_user %}
+<div class="form-card">
+  <h2>Create Your Profile</h2>
+  <p>Enter a name to get started. Preferences are optional—you can skip them and set them later, or fill them now so plant recommendations can use your defaults.</p>
+
+  <form action="/profile/create" method="post">
+    <div class="form-group">
+      <label for="name">Your Name</label>
+      <input type="text" id="name" name="name" required placeholder="e.g., Alex" />
+    </div>
+
+    <h3>Growing Preferences (Optional)</h3>
+    <p class="muted">These will pre-fill the planner and give you a one-click option when launching missions.</p>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="location">Preferred Location</label>
+        <select id="location" name="location">
+          <option value="">Any</option>
+          <option value="windowsill">Windowsill</option>
+          <option value="countertop_grow_light">Countertop Grow Light</option>
+          <option value="shelf_rack">Shelf / Tray Rack</option>
+          <option value="balcony">Balcony / Patio Container</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="light_needs">Available Light</label>
+        <select id="light_needs" name="light_needs">
+          <option value="">Any</option>
+          <option value="medium">Medium / Filtered</option>
+          <option value="bright_indirect">Bright Indirect</option>
+          <option value="full_sun">Full Sun / High-Output LED</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="speed_category">Harvest Speed</label>
+        <select id="speed_category" name="speed_category">
+          <option value="">Any</option>
+          <option value="ultra_fast">Ultra Fast</option>
+          <option value="fast">Fast</option>
+          <option value="moderate">Moderate</option>
+          <option value="steady">Willing to Wait</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="plant_form">Favorite Category</label>
+        <select id="plant_form" name="plant_form">
+          <option value="">All</option>
+          <option value="microgreen">Microgreens</option>
+          <option value="herb">Herbs</option>
+          <option value="leafy_crop">Leafy Crops</option>
+          <option value="edible_flower">Edible Flowers</option>
+          <option value="medicinal">Medicinal Plants</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="temperature_preference">Room Temperature</label>
+        <select id="temperature_preference" name="temperature_preference">
+          <option value="">Any</option>
+          <option value="cool">Cool</option>
+          <option value="moderate">Moderate</option>
+          <option value="warm">Warm</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Flavor Notes</label>
+        <div class="flavor-grid">
+          {% set flavors = ["peppery", "lemon", "minty", "citrusy", "earthy", "floral", "spicy", "sweet", "herbal", "anise", "bitter", "mild"] %}
+          {% for f in flavors %}
+          <label class="flavor-item">
+            <input type="checkbox" name="flavor_preference" value="{{ f }}"> {{ f|title }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <button type="submit" class="btn btn-primary">Create Profile with Preferences</button>
+      
+    </div>
+  </form>
+</div>
+{% else %}
+<div class="form-card">
+  <h2>Update Preferences for {{ current_user.name }}</h2>
+  <form action="/profile/update" method="post">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="location">Location</label>
+        <select id="location" name="location">
+          <option value="" {% if not current_user.preferences.location %}selected{% endif %}>Any</option>
+          <option value="windowsill" {% if current_user.preferences.location == "windowsill" %}selected{% endif %}>Sunny Windowsill</option>
+          <option value="countertop_grow_light" {% if current_user.preferences.location == "countertop_grow_light" %}selected{% endif %}>Countertop Grow Light</option>
+          <option value="shelf_rack" {% if current_user.preferences.location == "shelf_rack" %}selected{% endif %}>Shelf / Tray Rack</option>
+          <option value="balcony" {% if current_user.preferences.location == "balcony" %}selected{% endif %}>Balcony / Patio Container</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="light_needs">Light</label>
+        <select id="light_needs" name="light_needs">
+          <option value="" {% if not current_user.preferences.light_needs %}selected{% endif %}>Any</option>
+          <option value="medium" {% if current_user.preferences.light_needs == "medium" %}selected{% endif %}>Medium</option>
+          <option value="bright_indirect" {% if current_user.preferences.light_needs == "bright_indirect" %}selected{% endif %}>Bright Indirect</option>
+          <option value="full_sun" {% if current_user.preferences.light_needs == "full_sun" %}selected{% endif %}>Full Sun</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="speed_category">Speed</label>
+        <select id="speed_category" name="speed_category">
+          <option value="" {% if not current_user.preferences.speed_category %}selected{% endif %}>Any</option>
+          <option value="ultra_fast" {% if current_user.preferences.speed_category == "ultra_fast" %}selected{% endif %}>Ultra Fast</option>
+          <option value="fast" {% if current_user.preferences.speed_category == "fast" %}selected{% endif %}>Fast</option>
+          <option value="moderate" {% if current_user.preferences.speed_category == "moderate" %}selected{% endif %}>Moderate</option>
+          <option value="steady" {% if current_user.preferences.speed_category == "steady" %}selected{% endif %}>Steady</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="plant_form">Category</label>
+        <select id="plant_form" name="plant_form">
+          <option value="" {% if not current_user.preferences.plant_form %}selected{% endif %}>All</option>
+          <option value="microgreen" {% if current_user.preferences.plant_form == "microgreen" %}selected{% endif %}>Microgreens</option>
+          <option value="herb" {% if current_user.preferences.plant_form == "herb" %}selected{% endif %}>Herbs</option>
+          <option value="leafy_crop" {% if current_user.preferences.plant_form == "leafy_crop" %}selected{% endif %}>Leafy Crops</option>
+          <option value="edible_flower" {% if current_user.preferences.plant_form == "edible_flower" %}selected{% endif %}>Edible Flowers</option>
+          <option value="medicinal" {% if current_user.preferences.plant_form == "medicinal" %}selected{% endif %}>Medicinal Plants</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="temperature_preference">Temperature</label>
+        <select id="temperature_preference" name="temperature_preference">
+          <option value="" {% if not current_user.preferences.temperature_preference %}selected{% endif %}>Any</option>
+          <option value="cool" {% if current_user.preferences.temperature_preference == "cool" %}selected{% endif %}>Cool</option>
+          <option value="moderate" {% if current_user.preferences.temperature_preference == "moderate" %}selected{% endif %}>Moderate</option>
+          <option value="warm" {% if current_user.preferences.temperature_preference == "warm" %}selected{% endif %}>Warm</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Flavor Notes</label>
+        <div class="flavor-grid">
+          {% set flavors = ["peppery", "lemon", "minty", "citrusy", "earthy", "floral", "spicy", "sweet", "herbal", "anise", "bitter", "mild"] %}
+          {% set selected = (current_user.preferences.flavor_preference or "").split(",") %}
+          {% for f in flavors %}
+          <label class="flavor-item">
+            <input type="checkbox" name="flavor_preference" value="{{ f }}" {% if f in selected %}checked{% endif %}> {{ f|title }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Preferences</button>
+  </form>
+</div>
+{% endif %}
+
+{% if all_users %}
+<div class="form-card">
+  <h2>Switch Profile</h2>
+  <div class="plant-grid">
+    {% for user in all_users %}
+    <article class="card">
+      <h3>{{ user.name }}</h3>
+      <p class="sci-name">Created {{ user.created_date }}</p>
+      {% if user.preferences %}
+      <p>Has saved preferences</p>
+      {% else %}
+      <p>No preferences set</p>
+      {% endif %}
+      <form action="/profile/select" method="post">
+        <input type="hidden" name="user_id" value="{{ user.user_id }}" />
+        <button type="submit" class="btn btn-outline btn-sm">Use This Profile</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

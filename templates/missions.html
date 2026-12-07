@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Saved Grow Missions ({{ mission_views | length }})</h1>
+</div>
+
+{% if mission_views %}
+<div class="plant-grid">
+  {% for item in mission_views %}
+  <article class="card">
+    <div>
+      <div class="badge-row">
+        <span class="badge">{{ item.plant.plant_form | humanize }}</span>
+        {% if item.watering.is_due_now %}
+        <span class="badge badge-overdue">Water {{ item.watering.status }}</span>
+        {% else %}
+        <span class="badge badge-match">Water {{ item.watering.status }}</span>
+        {% endif %}
+      </div>
+
+      <h3><a href="/mission/{{ item.mission.mission_id }}">{{ item.mission.mission_name }}</a></h3>
+      <div class="sci-name">{{ item.plant.common_name }} &bull; {{ item.mission.location | humanize }}</div>
+
+      <div class="progress-track">
+        <div class="progress-fill" style="width: {{ item.timeline.progress_percent }}%;"></div>
+      </div>
+      <p>
+        <strong>{{ item.timeline.progress_percent }}% Complete</strong> &bull;
+        {% if item.timeline.is_ready_to_harvest %}
+        Ready to Harvest!
+        {% else %}
+        {{ item.timeline.days_remaining }} day(s) to harvest ({{ item.timeline.estimated_harvest_date }})
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <a href="/mission/{{ item.mission.mission_id }}" class="btn btn-primary btn-sm">Open Mission</a>
+      <a href="/mission/{{ item.mission.mission_id }}/download" class="btn btn-outline btn-sm">Export .md</a>
+      <form action="/mission/{{ item.mission.mission_id }}/delete" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete \"{{ item.mission.mission_name }}\"? This cannot be undone.');">
+        <button type="submit" class="btn btn-outline btn-sm" style="border-color:#9f1239;color:#9f1239;">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<!-- Small floating button only when missions already exist -->
+<a href="/plan" class="fab-new-mission" title="Plan a new mission">+ New</a>
+{% else %}
+<div class="form-card">
+  <p class="muted">No missions tracked yet. Create a grower profile first, then plan your first mission when you're ready.</p>
+</div>
+{% endif %}
+
+<style>
+.fab-new-mission {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: var(--green-soft);
+  color: white;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 14px rgba(27, 67, 50, 0.25);
+  z-index: 30;
+}
+.fab-new-mission:hover { background: var(--green-mid); }
+</style>
+{% endblock %}

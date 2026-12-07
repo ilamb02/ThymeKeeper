@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title | default("ThymeKeeper") }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">ThymeKeeper</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/">Home</a>
+        <a href="/plan">Plan Mission</a>
+        <a href="/browse">Browse Plants</a>
+        <a href="/missions">My Missions</a>
+        <a href="/profile">Profiles</a>
+        <a href="/sources">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Welcome overlay — shown only for new visitors until dismissed or profile created -->
+  {% if not current_user %}
+  <div id="welcome-overlay" class="welcome-overlay" style="display:none;">
+    <div class="welcome-card">
+      <div class="leaf-accent"></div>
+      <h2>Welcome to ThymeKeeper</h2>
+      <p>Please create a grower profile to continue. A name is required.</p>
+      <form action="/profile/create" method="post" class="welcome-form">
+        <div class="form-group">
+          <label for="welcome-name">Your Name</label>
+          <input type="text" id="welcome-name" name="name" required placeholder="e.g., Alex" />
+        </div>
+        <div class="form-group">
+          <label>Flavor Notes (optional)</label>
+          <div class="flavor-grid">
+            {% set flavors = ["peppery", "lemon", "minty", "citrusy", "earthy", "floral", "spicy", "sweet", "herbal", "anise", "bitter", "mild"] %}
+            {% for f in flavors %}
+            <label class="flavor-item">
+              <input type="checkbox" name="flavor_preference" value="{{ f }}"> {{ f|title }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button type="submit" class="btn btn-primary">Create Profile</button>
+          <a href="/profile" class="btn btn-outline">Set More Preferences</a>
+          </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <script>
+    (function () {
+      var overlay = document.getElementById('welcome-overlay');
+      if (!overlay) return;
+      overlay.style.display = 'flex';
+    })();
+  </script>
+
+  <footer class="footer">
+    <div class="container">
+      ThymeKeeper &bull; FastAPI & Jinja2 Botanical Mission Control &bull; <a href="/sources">Plant Sources</a>
+    </div>
+  </footer>
+</body>
+</html>

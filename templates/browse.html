@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Plant Compendium ({{ plants | length }} of {{ total_count }})</h1>
+  <a href="/plan" class="btn btn-primary btn-sm">Use Smart Recommender</a>
+</div>
+
+<form action="/browse" method="get" class="form-card">
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="q">Search Name, Flavor, or Notes</label>
+      <input type="text" id="q" name="q" value="{{ q }}" placeholder="e.g., basil, peppery, cucumber, iron..." />
+    </div>
+
+    <div class="form-group">
+      <label for="plant_form">Plant Form</label>
+      <select id="plant_form" name="plant_form">
+        <option value="">All Forms</option>
+        <option value="microgreen" {% if plant_form == "microgreen" %}selected{% endif %}>Microgreens</option>
+        <option value="herb" {% if plant_form == "herb" %}selected{% endif %}>Herbs</option>
+        <option value="leafy_crop" {% if plant_form == "leafy_crop" %}selected{% endif %}>Leafy Crops</option>
+        <option value="edible_flower" {% if plant_form == "edible_flower" %}selected{% endif %}>Edible Flowers</option>
+        <option value="medicinal" {% if plant_form == "medicinal" %}selected{% endif %}>Medicinal Plants</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="light_needs">Light Needs</label>
+      <select id="light_needs" name="light_needs">
+        <option value="">All Light Levels</option>
+        <option value="medium" {% if light_needs == "medium" %}selected{% endif %}>Medium</option>
+        <option value="bright_indirect" {% if light_needs == "bright_indirect" %}selected{% endif %}>Bright Indirect</option>
+        <option value="full_sun" {% if light_needs == "full_sun" %}selected{% endif %}>Full Sun</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="speed_category">Harvest Speed</label>
+      <select id="speed_category" name="speed_category">
+        <option value="">All Speeds</option>
+        <option value="ultra_fast" {% if speed_category == "ultra_fast" %}selected{% endif %}>Ultra Fast</option>
+        <option value="fast" {% if speed_category == "fast" %}selected{% endif %}>Fast</option>
+        <option value="moderate" {% if speed_category == "moderate" %}selected{% endif %}>Moderate</option>
+        <option value="steady" {% if speed_category == "steady" %}selected{% endif %}>Steady</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <button type="submit" class="btn btn-primary btn-sm">Filter Compendium</button>
+    <a href="/browse" class="btn btn-outline btn-sm">Reset</a>
+  </div>
+</form>
+
+{% if plants %}
+<div class="plant-grid">
+  {% for plant in plants %}
+  <article class="card plant-card">
+    <div>
+      <img src="{{ plant.image }}" alt="{{ plant.common_name }}" />
+      <h3><a href="/plant/{{ plant.id }}">{{ plant.common_name }}</a></h3>
+      <div class="sci-name">{{ plant.scientific_name }}</div>
+      <div class="badge-row">
+        <span class="badge">{{ plant.plant_form | humanize }}</span>
+        <span class="badge">{{ plant.days_to_harvest_from_seed }}d from seed</span>
+        <span class="badge">{{ plant.light_needs | humanize }}</span>
+      </div>
+      <p>{{ plant.short_description }}</p>
+      <p><strong>Flavor:</strong> {{ plant.flavor_tags | join(", ") }}</p>
+    </div>
+    <div>
+      <a href="/plant/{{ plant.id }}" class="btn btn-primary btn-sm" style="width: 100%;">View Profile &amp; Launch</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="form-card">
+  <p>No plants matched your current filter combination. <a href="/browse">Reset filters</a> to view the full library.</p>
+</div>
+{% endif %}
+{% endblock %}

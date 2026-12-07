@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Recommended Mission Matches</h1>
+    <p>
+      Starting from <strong>{{ filters.starting_stage | humanize }}</strong> on <strong>{{ filters.start_date }}</strong>
+    </p>
+  </div>
+  <a href="/plan" class="btn btn-outline btn-sm">Adjust Filters</a>
+</div>
+
+<div class="plant-grid">
+  {% for plant in recommendations %}
+  <article class="card plant-card">
+    <div>
+      <img src="{{ plant.image }}" alt="{{ plant.common_name }}" />
+      <div class="badge-row">
+        <span class="badge badge-match">{{ plant.match_percentage }}% Match</span>
+        <span class="badge">{{ plant.plant_form | humanize }}</span>
+      </div>
+      <h3><a href="/plant/{{ plant.id }}">{{ plant.common_name }}</a></h3>
+      <div class="sci-name">{{ plant.scientific_name }}</div>
+      <p>{{ plant.short_description }}</p>
+
+      <p>
+        <strong>Adjusted Harvest:</strong> {{ plant.timeline_preview.adjusted_days_to_harvest }} days
+        ({{ plant.timeline_preview.estimated_harvest_date }})
+      </p>
+
+      <ul>
+        {% for reason in plant.match_reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div>
+      <form action="/mission/create" method="post">
+        <input type="hidden" name="plant_id" value="{{ plant.id }}" />
+        <input type="hidden" name="location" value="{{ filters.location }}" />
+        <input type="hidden" name="starting_stage" value="{{ filters.starting_stage }}" />
+        <input type="hidden" name="start_date" value="{{ filters.start_date }}" />
+        <button type="submit" class="btn btn-primary btn-sm" style="width: 100%; margin-bottom: 0.5rem;">
+          Launch This Mission
+        </button>
+      </form>
+      <a href="/plant/{{ plant.id }}" class="btn btn-outline btn-sm" style="width: 100%;">Full Botanical Guide</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}
